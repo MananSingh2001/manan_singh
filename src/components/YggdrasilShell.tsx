@@ -3,46 +3,44 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { Observer } from "gsap/Observer";
-import { PHASES } from "@/data/portfolio";
-import { ObsidianCanvas } from "@/components/canvas/ObsidianCanvas";
+import { REALMS } from "@/data/portfolio";
+import { YggdrasilCanvas } from "@/components/canvas/YggdrasilCanvas";
 import { TopBar } from "@/components/hud/TopBar";
-import { NodeRail } from "@/components/hud/NodeRail";
+import { RealmRail } from "@/components/hud/RealmRail";
 import { AgentPalette } from "@/components/hud/AgentPalette";
-import { PhaseInit } from "@/components/phases/PhaseInit";
-import { PhaseProof } from "@/components/phases/PhaseProof";
-import { PhaseExperience } from "@/components/phases/PhaseExperience";
-import { PhaseStack } from "@/components/phases/PhaseStack";
-import { PhaseCredentials } from "@/components/phases/PhaseCredentials";
-import { PhaseConnect } from "@/components/phases/PhaseConnect";
+import { RealmBifrost } from "@/components/phases/RealmBifrost";
+import { RealmArtifacts } from "@/components/phases/RealmArtifacts";
+import { RealmRoots } from "@/components/phases/RealmRoots";
+import { RealmCanopy } from "@/components/phases/RealmCanopy";
+import { RealmStars } from "@/components/phases/RealmStars";
+import { RealmPortal } from "@/components/phases/RealmPortal";
 
-const TRANSITION_LOCK_MS = 700;
+const TRANSITION_LOCK_MS = 750;
 const DESKTOP_MEDIA = "(min-width: 768px)";
 
-function getPhaseIndexFromHash(hash: string): number {
+function getRealmIndexFromHash(hash: string): number {
   const clean = hash.toLowerCase();
-  const match = PHASES.find((p) => p.hash === clean || `#${p.id}` === clean);
+  const match = REALMS.find((r) => r.hash === clean || `#${r.id}` === clean);
   return match ? match.index : 0;
 }
 
-export function ExecutionGraphShell() {
-  const [activePhase, setActivePhase] = useState<number>(0);
-  const [selectedSystemIndex, setSelectedSystemIndex] = useState<number>(0);
+export function YggdrasilShell() {
+  const [activeRealm, setActiveRealm] = useState<number>(0);
+  const [selectedBranchIndex, setSelectedBranchIndex] = useState<number>(0);
   const [isDesktop, setIsDesktop] = useState<boolean>(true);
-  const [isAgentOpen, setIsAgentOpen] = useState<boolean>(false);
+  const [isOracleOpen, setIsOracleOpen] = useState<boolean>(false);
 
-  const activePhaseRef = useRef<number>(0);
+  const activeRealmRef = useRef<number>(0);
   const isTransitioningRef = useRef<boolean>(false);
-  const isAgentOpenRef = useRef<boolean>(false);
+  const isOracleOpenRef = useRef<boolean>(false);
   const lockTimerRef = useRef<number | null>(null);
-  const stageRef = useRef<HTMLDivElement | null>(null);
   const desktopSectionRefs = useRef<Array<HTMLElement | null>>([]);
   const mobileSectionRefs = useRef<Array<HTMLElement | null>>([]);
 
   useEffect(() => {
-    isAgentOpenRef.current = isAgentOpen;
-  }, [isAgentOpen]);
+    isOracleOpenRef.current = isOracleOpen;
+  }, [isOracleOpen]);
 
-  // Clear pending lock timer on unmount
   useEffect(() => {
     return () => {
       if (lockTimerRef.current !== null) {
@@ -51,7 +49,6 @@ export function ExecutionGraphShell() {
     };
   }, []);
 
-  // Track desktop (>= 768px) vs mobile (< 768px)
   useEffect(() => {
     const mq = window.matchMedia(DESKTOP_MEDIA);
     const apply = () => setIsDesktop(mq.matches);
@@ -60,35 +57,33 @@ export function ExecutionGraphShell() {
     return () => mq.removeEventListener("change", apply);
   }, []);
 
-  // Sync URL hash helper
   const syncHash = useCallback((index: number) => {
-    const phase = PHASES[index];
-    if (!phase) return;
-    if (window.location.hash !== phase.hash) {
-      window.history.replaceState(null, "", phase.hash);
+    const realm = REALMS[index];
+    if (!realm) return;
+    if (window.location.hash !== realm.hash) {
+      window.history.replaceState(null, "", realm.hash);
     }
   }, []);
 
-  // Navigate to a phase with direction-aware GSAP transition on desktop
-  const goToPhase = useCallback(
-    (targetIndex: number, options?: { skipLock?: boolean; systemIndex?: number }) => {
-      const clamped = Math.max(0, Math.min(PHASES.length - 1, targetIndex));
-      if (typeof options?.systemIndex === "number") {
-        setSelectedSystemIndex(options.systemIndex);
+  const goToRealm = useCallback(
+    (targetIndex: number, options?: { skipLock?: boolean; branchIndex?: number }) => {
+      const clamped = Math.max(0, Math.min(REALMS.length - 1, targetIndex));
+      if (typeof options?.branchIndex === "number") {
+        setSelectedBranchIndex(options.branchIndex);
       }
 
       if (!isDesktop) {
-        setActivePhase(clamped);
-        activePhaseRef.current = clamped;
+        setActiveRealm(clamped);
+        activeRealmRef.current = clamped;
         syncHash(clamped);
-        const section = mobileSectionRefs.current[clamped];
-        if (section) {
-          section.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+        mobileSectionRefs.current[clamped]?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
         return;
       }
 
-      const current = activePhaseRef.current;
+      const current = activeRealmRef.current;
       if (clamped === current) {
         syncHash(clamped);
         return;
@@ -102,8 +97,8 @@ export function ExecutionGraphShell() {
       const incomingEl = desktopSectionRefs.current[clamped];
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      activePhaseRef.current = clamped;
-      setActivePhase(clamped);
+      activeRealmRef.current = clamped;
+      setActiveRealm(clamped);
       syncHash(clamped);
 
       if (lockTimerRef.current !== null) {
@@ -125,12 +120,13 @@ export function ExecutionGraphShell() {
 
       gsap.killTweensOf([outgoingEl, incomingEl]);
 
+      // Direction-aware cosmic depth zoom/fade along Yggdrasil
       const tl = gsap.timeline();
       tl.to(outgoingEl, {
         autoAlpha: 0,
-        y: direction * -30,
-        scale: 0.985,
-        duration: 0.28,
+        y: direction * -26,
+        scale: direction > 0 ? 1.035 : 0.965,
+        duration: 0.3,
         ease: "power2.in",
         onComplete: () => {
           gsap.set(outgoingEl, { pointerEvents: "none" });
@@ -139,21 +135,21 @@ export function ExecutionGraphShell() {
         incomingEl,
         {
           autoAlpha: 0,
-          y: direction * 30,
-          scale: 0.985,
+          y: direction * 26,
+          scale: direction > 0 ? 0.96 : 1.04,
           pointerEvents: "none",
         },
         {
           autoAlpha: 1,
           y: 0,
           scale: 1,
-          duration: 0.42,
+          duration: 0.45,
           ease: "power3.out",
           onComplete: () => {
             gsap.set(incomingEl, { pointerEvents: "auto" });
           },
         },
-        "-=0.06"
+        "-=0.08"
       );
 
       lockTimerRef.current = window.setTimeout(() => {
@@ -163,13 +159,14 @@ export function ExecutionGraphShell() {
     [isDesktop, syncHash]
   );
 
-  // Initialize desktop panel visibility & initial URL hash sync
+  // Sync initial URL hash & panel visibility
   useEffect(() => {
-    const initialIndex = getPhaseIndexFromHash(window.location.hash);
-    const shouldSyncState = initialIndex !== activePhaseRef.current;
-    activePhaseRef.current = initialIndex;
+    const initialIndex = getRealmIndexFromHash(window.location.hash);
+    const shouldSyncState = initialIndex !== activeRealmRef.current;
+    activeRealmRef.current = initialIndex;
+
     if (!window.location.hash) {
-      window.history.replaceState(null, "", PHASES[initialIndex].hash);
+      window.history.replaceState(null, "", REALMS[initialIndex].hash);
     }
 
     if (isDesktop) {
@@ -188,30 +185,29 @@ export function ExecutionGraphShell() {
 
     if (shouldSyncState) {
       const raf = window.requestAnimationFrame(() => {
-        setActivePhase(initialIndex);
+        setActiveRealm(initialIndex);
       });
       return () => window.cancelAnimationFrame(raf);
     }
   }, [isDesktop]);
 
-  // Listen to external hashchange
   useEffect(() => {
     const handleHashChange = () => {
-      const next = getPhaseIndexFromHash(window.location.hash);
-      if (next !== activePhaseRef.current) {
-        goToPhase(next, { skipLock: true });
+      const next = getRealmIndexFromHash(window.location.hash);
+      if (next !== activeRealmRef.current) {
+        goToRealm(next, { skipLock: true });
       }
     };
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
-  }, [goToPhase]);
+  }, [goToRealm]);
 
-  // Global ⌘K / Ctrl+K shortcut for Grounded Agent Palette
+  // Global ⌘K / Ctrl+K shortcut for The Oracle
   useEffect(() => {
     const handleShortcut = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setIsAgentOpen((prev) => !prev);
+        setIsOracleOpen((prev) => !prev);
       }
     };
     window.addEventListener("keydown", handleShortcut);
@@ -231,45 +227,45 @@ export function ExecutionGraphShell() {
       tolerance: 40,
       preventDefault: false,
       onDown: () => {
-        if (isAgentOpenRef.current || isTransitioningRef.current) return;
-        const next = activePhaseRef.current + 1;
-        if (next < PHASES.length) {
-          goToPhase(next);
+        if (isOracleOpenRef.current || isTransitioningRef.current) return;
+        const next = activeRealmRef.current + 1;
+        if (next < REALMS.length) {
+          goToRealm(next);
         }
       },
       onUp: () => {
-        if (isAgentOpenRef.current || isTransitioningRef.current) return;
-        const prev = activePhaseRef.current - 1;
+        if (isOracleOpenRef.current || isTransitioningRef.current) return;
+        const prev = activeRealmRef.current - 1;
         if (prev >= 0) {
-          goToPhase(prev);
+          goToRealm(prev);
         }
       },
       ignore: "button,a,input,textarea,select,[role='dialog']",
     });
 
     const handleWheelPrevent = (e: WheelEvent) => {
-      if (isAgentOpenRef.current) return;
+      if (isOracleOpenRef.current) return;
       e.preventDefault();
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (isAgentOpenRef.current) return;
+      if (isOracleOpenRef.current) return;
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select") return;
 
       if (e.key === "ArrowDown" || e.key === "PageDown") {
         e.preventDefault();
-        goToPhase(activePhaseRef.current + 1);
+        goToRealm(activeRealmRef.current + 1);
       } else if (e.key === "ArrowUp" || e.key === "PageUp") {
         e.preventDefault();
-        goToPhase(activePhaseRef.current - 1);
+        goToRealm(activeRealmRef.current - 1);
       } else if (e.key === "Home") {
         e.preventDefault();
-        goToPhase(0);
+        goToRealm(0);
       } else if (e.key === "End") {
         e.preventDefault();
-        goToPhase(PHASES.length - 1);
+        goToRealm(REALMS.length - 1);
       }
     };
 
@@ -281,9 +277,9 @@ export function ExecutionGraphShell() {
       window.removeEventListener("wheel", handleWheelPrevent);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isDesktop, goToPhase]);
+  }, [isDesktop, goToRealm]);
 
-  // Mobile IntersectionObserver so canvas parallax & hash reflect visible phase
+  // Mobile IntersectionObserver for active realm camera & hash sync
   useEffect(() => {
     if (isDesktop) return;
     const sections = mobileSectionRefs.current.filter(
@@ -297,10 +293,10 @@ export function ExecutionGraphShell() {
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
         if (!visible) return;
-        const idx = Number(visible.target.getAttribute("data-phase-index"));
-        if (!Number.isNaN(idx) && idx !== activePhaseRef.current) {
-          activePhaseRef.current = idx;
-          setActivePhase(idx);
+        const idx = Number(visible.target.getAttribute("data-realm-index"));
+        if (!Number.isNaN(idx) && idx !== activeRealmRef.current) {
+          activeRealmRef.current = idx;
+          setActiveRealm(idx);
           syncHash(idx);
         }
       },
@@ -311,106 +307,113 @@ export function ExecutionGraphShell() {
     return () => io.disconnect();
   }, [isDesktop, syncHash]);
 
-  const handleAgentNavigate = useCallback(
-    (phaseIndex: number, systemIndex?: number) => {
-      goToPhase(phaseIndex, { skipLock: true, systemIndex });
+  const handleOracleNavigate = useCallback(
+    (realmIndex: number, branchIndex?: number) => {
+      goToRealm(realmIndex, { skipLock: true, branchIndex });
     },
-    [goToPhase]
+    [goToRealm]
   );
 
-  const renderPhase = (index: number) => {
-    const isActive = activePhase === index;
+  const renderRealm = (index: number) => {
+    const isActive = activeRealm === index;
     switch (index) {
       case 0:
-        return <PhaseInit isActive={isActive} onEnterGraph={() => goToPhase(1)} />;
+        return (
+          <RealmBifrost
+            isActive={isActive}
+            onEnterYggdrasil={() => goToRealm(1)}
+          />
+        );
       case 1:
-        return <PhaseProof isActive={isActive} />;
+        return <RealmArtifacts isActive={isActive} />;
       case 2:
         return (
-          <PhaseExperience
+          <RealmRoots
             isActive={isActive}
-            selectedSystemIndex={selectedSystemIndex}
-            onSelectSystem={setSelectedSystemIndex}
+            selectedBranchIndex={selectedBranchIndex}
+            onSelectBranch={setSelectedBranchIndex}
           />
         );
       case 3:
-        return <PhaseStack isActive={isActive} />;
+        return <RealmCanopy isActive={isActive} />;
       case 4:
-        return <PhaseCredentials isActive={isActive} />;
+        return <RealmStars isActive={isActive} />;
       case 5:
-        return <PhaseConnect isActive={isActive} onReplay={() => goToPhase(0)} />;
+        return (
+          <RealmPortal
+            isActive={isActive}
+            onReturnToBifrost={() => goToRealm(0)}
+          />
+        );
       default:
         return null;
     }
   };
 
   return (
-    <div className="relative min-h-dvh w-full bg-obsidian text-slate-100">
-      {/* Living Obsidian Canvas Background */}
-      <ObsidianCanvas activePhase={activePhase} />
+    <div className="relative min-h-dvh w-full bg-cosmic text-slate-100">
+      {/* Living Cosmic Yggdrasil Canvas */}
+      <YggdrasilCanvas activeRealm={activeRealm} />
 
       {/* Persistent Global HUD */}
       <TopBar
-        onSelectPhase={(idx) => goToPhase(idx, { skipLock: true })}
-        onOpenAgent={() => setIsAgentOpen(true)}
+        onSelectRealm={(idx) => goToRealm(idx, { skipLock: true })}
+        onOpenOracle={() => setIsOracleOpen(true)}
       />
 
-      <NodeRail
-        activePhase={activePhase}
-        onSelectPhase={(idx) => goToPhase(idx, { skipLock: true })}
+      <RealmRail
+        activeRealm={activeRealm}
+        onSelectRealm={(idx) => goToRealm(idx, { skipLock: true })}
       />
 
-      {/* Main Content Stage */}
+      {/* Desktop locked 100dvh stage vs Mobile vertical scroll */}
       {isDesktop ? (
-        <main
-          ref={stageRef}
-          className="relative z-10 h-dvh w-screen overflow-hidden pt-14 md:pr-[168px] lg:pr-[190px]"
-        >
+        <main className="relative z-10 h-dvh w-screen overflow-hidden pt-14 md:pr-[166px] lg:pr-[188px]">
           <div className="relative h-full w-full max-w-[1080px] mx-auto px-6 lg:px-10">
-            {PHASES.map((phase) => (
+            {REALMS.map((realm) => (
               <section
-                key={phase.id}
-                id={phase.id}
+                key={realm.id}
+                id={realm.id}
                 ref={(el) => {
-                  desktopSectionRefs.current[phase.index] = el;
+                  desktopSectionRefs.current[realm.index] = el;
                 }}
-                aria-label={`${phase.code} ${phase.label}`}
-                aria-hidden={activePhase !== phase.index}
+                aria-label={`${realm.code} ${realm.label}`}
+                aria-hidden={activeRealm !== realm.index}
                 className={`absolute inset-0 px-6 lg:px-10 ${
-                  activePhase === phase.index
+                  activeRealm === realm.index
                     ? "pointer-events-auto"
                     : "pointer-events-none opacity-0 invisible"
                 }`}
               >
-                {renderPhase(phase.index)}
+                {renderRealm(realm.index)}
               </section>
             ))}
           </div>
         </main>
       ) : (
         <main className="relative z-10 pt-14 pb-10 px-4 sm:px-6 space-y-6">
-          {PHASES.map((phase) => (
+          {REALMS.map((realm) => (
             <section
-              key={phase.id}
-              id={phase.id}
-              data-phase-index={phase.index}
+              key={realm.id}
+              id={realm.id}
+              data-realm-index={realm.index}
               ref={(el) => {
-                mobileSectionRefs.current[phase.index] = el;
+                mobileSectionRefs.current[realm.index] = el;
               }}
-              aria-label={`${phase.code} ${phase.label}`}
-              className="scroll-mt-16 border-b border-white/[0.06] last:border-b-0"
+              aria-label={`${realm.code} ${realm.label}`}
+              className="scroll-mt-16 border-b border-[#F5C451]/[0.08] last:border-b-0"
             >
-              {renderPhase(phase.index)}
+              {renderRealm(realm.index)}
             </section>
           ))}
         </main>
       )}
 
-      {/* Grounded ⌘K Agent Palette */}
+      {/* Grounded ⌘K Agent Palette ("The Oracle") */}
       <AgentPalette
-        isOpen={isAgentOpen}
-        onClose={() => setIsAgentOpen(false)}
-        onNavigate={handleAgentNavigate}
+        isOpen={isOracleOpen}
+        onClose={() => setIsOracleOpen(false)}
+        onNavigate={handleOracleNavigate}
       />
     </div>
   );

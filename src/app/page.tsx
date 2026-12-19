@@ -1,5 +1,5 @@
-import { ExecutionGraphShell } from "@/components/ExecutionGraphShell";
+import { YggdrasilShell } from "@/components/YggdrasilShell";
 
 export default function HomePage() {
-  return <ExecutionGraphShell />;
+  return <YggdrasilShell />;
 }

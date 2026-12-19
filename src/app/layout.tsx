@@ -1,6 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Cinzel, Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+
+const cinzel = Cinzel({
+  subsets: ["latin"],
+  variable: "--font-cinzel",
+  display: "swap",
+  weight: ["500", "600", "700"],
+});
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -20,12 +27,11 @@ const SITE_URL = "https://manansingh.dev";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "MANAN.SYS — Manan Singh | Full-Stack & Production AI Engineer",
+  title: "Manan Singh — Cosmic Yggdrasil | Full-Stack & Production AI Engineer",
   description:
-    "Senior Software Engineer I at HCLSoftware specializing in micro-frontend platforms, enterprise IAM, and production AI agents powered by Model Context Protocol (MCP) and LangGraph.",
+    "Senior Software Engineer I at HCLSoftware specializing in Agentic AI & MCP backends, Module Federation micro-frontends, enterprise IAM, and Core Web Vitals engineering.",
   keywords: [
     "Manan Singh",
-    "MANAN.SYS",
     "Full-Stack Engineer",
     "Production AI",
     "Model Context Protocol",
@@ -41,14 +47,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    title: "MANAN.SYS — Manan Singh | Full-Stack & Production AI Engineer",
+    title: "Manan Singh — Full-Stack & Production AI Engineer",
     description:
-      "Interactive execution graph portfolio showcasing production AI agents, MCP servers, micro-frontend platforms, and enterprise architecture.",
-    siteName: "MANAN.SYS",
+      "A luminous cosmic network mapping Manan Singh's work across production AI agents, MCP servers, micro-frontend platforms, and enterprise architecture.",
+    siteName: "Manan Singh",
   },
   twitter: {
     card: "summary_large_image",
-    title: "MANAN.SYS — Manan Singh | Full-Stack & Production AI Engineer",
+    title: "Manan Singh — Full-Stack & Production AI Engineer",
     description:
       "Production AI agents, MCP servers, micro-frontend platforms, and enterprise engineering at scale.",
   },
@@ -59,7 +65,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#07090E",
+  themeColor: "#05070D",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -69,9 +75,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} dark scroll-smooth`}
+      className={`${cinzel.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} dark scroll-smooth`}
     >
-      <body className="bg-obsidian text-slate-100 font-sans antialiased overflow-x-hidden md:overflow-hidden selection:bg-cyan-400/25 selection:text-cyan-200">
+      <body className="bg-cosmic text-slate-100 font-sans antialiased overflow-x-hidden md:overflow-hidden selection:bg-[#F5C451]/25 selection:text-amber-100">
         {children}
       </body>
     </html>

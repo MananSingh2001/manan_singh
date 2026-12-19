@@ -1,18 +1,18 @@
-export type AccentTone = "cyan" | "gold" | "dual" | "emerald";
+export type RealmTone = "gold" | "cyan" | "dual" | "emerald";
 
-export interface PhaseMeta {
+export interface RealmMeta {
   index: number;
   id: string;
   code: string;
   label: string;
   hash: string;
-  accent: AccentTone;
+  tone: RealmTone;
 }
 
 export interface QuickMetric {
   value: string;
   label: string;
-  accent: AccentTone;
+  tone: RealmTone;
 }
 
 export interface SocialLink {
@@ -22,7 +22,7 @@ export interface SocialLink {
 }
 
 export interface HeroData {
-  systemName: string;
+  wordmark: string;
   statusText: string;
   location: string;
   eyebrow: string;
@@ -33,23 +33,25 @@ export interface HeroData {
   socials: SocialLink[];
 }
 
-export interface ProjectLink {
+export interface ArtifactLink {
   label: string;
   href: string;
   kind: "live" | "github" | "registry";
 }
 
-export interface ProjectItem {
+export interface ArtifactItem {
   id: string;
-  callId: string;
+  nodeCode: string;
   name: string;
+  heroMetric: string;
+  heroMetricLabel: string;
   tagline: string;
   description: string;
-  accent: AccentTone;
+  tone: RealmTone;
   status: string;
   metrics: string[];
   stack: string[];
-  links: ProjectLink[];
+  links: ArtifactLink[];
 }
 
 export interface OssHighlight {
@@ -59,16 +61,16 @@ export interface OssHighlight {
   summary: string;
   detail: string;
   href: string;
-  accent: AccentTone;
+  tone: RealmTone;
 }
 
-export interface ExperienceSystem {
+export interface RootBranch {
   id: string;
   nodeCode: string;
   title: string;
   shortTitle: string;
   domain: string;
-  accent: AccentTone;
+  tone: RealmTone;
   headlineMetric: {
     value: string;
     label: string;
@@ -78,12 +80,11 @@ export interface ExperienceSystem {
   stack: string[];
 }
 
-export interface TechCategory {
+export interface CanopyCategory {
   id: string;
   code: string;
   title: string;
-  accent: AccentTone;
-  colSpan?: string;
+  tone: RealmTone;
   skills: string[];
 }
 
@@ -92,15 +93,15 @@ export interface CertificationItem {
   code: string;
   title: string;
   issuer: string;
+  detail: string;
   year: string;
-  accent: AccentTone;
-  focus: string;
+  tone: RealmTone;
 }
 
 export interface EducationItem {
   degree: string;
   institution: string;
-  period: string;
+  year: string;
   score: string;
   location: string;
 }
@@ -115,151 +116,87 @@ export interface ContactData {
   resumePath: string;
 }
 
-export const PHASES: PhaseMeta[] = [
-  {
-    index: 0,
-    id: "init",
-    code: "00",
-    label: "INIT",
-    hash: "#init",
-    accent: "cyan",
-  },
-  {
-    index: 1,
-    id: "proof",
-    code: "01",
-    label: "TOOL_CALLS",
-    hash: "#proof",
-    accent: "gold",
-  },
-  {
-    index: 2,
-    id: "experience",
-    code: "02",
-    label: "EXECUTION_LOG",
-    hash: "#experience",
-    accent: "cyan",
-  },
-  {
-    index: 3,
-    id: "stack",
-    code: "03",
-    label: "DEPENDENCIES",
-    hash: "#stack",
-    accent: "gold",
-  },
-  {
-    index: 4,
-    id: "credentials",
-    code: "04",
-    label: "CREDENTIALS",
-    hash: "#credentials",
-    accent: "emerald",
-  },
-  {
-    index: 5,
-    id: "connect",
-    code: "05",
-    label: "CONNECT",
-    hash: "#connect",
-    accent: "emerald",
-  },
+export const REALMS: RealmMeta[] = [
+  { index: 0, id: "bifrost", code: "00", label: "BIFROST", hash: "#bifrost", tone: "gold" },
+  { index: 1, id: "artifacts", code: "01", label: "ARTIFACTS", hash: "#artifacts", tone: "gold" },
+  { index: 2, id: "roots", code: "02", label: "ROOTS", hash: "#roots", tone: "cyan" },
+  { index: 3, id: "canopy", code: "03", label: "CANOPY", hash: "#canopy", tone: "gold" },
+  { index: 4, id: "stars", code: "04", label: "STARS", hash: "#stars", tone: "cyan" },
+  { index: 5, id: "portal", code: "05", label: "PORTAL", hash: "#portal", tone: "emerald" },
 ];
 
 export const HERO_DATA: HeroData = {
-  systemName: "MANAN.SYS",
+  wordmark: "MANAN SINGH",
   statusText: "ONLINE",
-  location: "BENGALURU, REMOTE",
+  location: "BENGALURU, IN // REMOTE",
   eyebrow: "FULL-STACK ENGINEER // PRODUCTION AI & PLATFORM ENGINEERING",
   name: "MANAN SINGH",
   role: "Senior Software Engineer I @ HCLSoftware",
-  hook: "Building enterprise micro-frontend platforms, zero-trust IAM layers, and production MCP agent systems that ship with measurable reliability.",
+  hook: "Forging luminous enterprise platforms — Module Federation micro-frontends, zero-trust IAM layers, and LangGraph + MCP multi-agent systems built to ship reliably.",
   metrics: [
-    { value: "3 Yrs", label: "Experience", accent: "cyan" },
-    { value: "2x", label: "Promotions", accent: "emerald" },
-    { value: "446", label: "Core Commits", accent: "gold" },
-    { value: "Vite", label: "OSS Contributor", accent: "cyan" },
+    { value: "3 Yrs", label: "Experience", tone: "gold" },
+    { value: "2x", label: "Promotions (<3 Yrs)", tone: "emerald" },
+    { value: "446", label: "Core Commits", tone: "cyan" },
+    { value: "Vite OSS", label: "Contributor", tone: "gold" },
   ],
   socials: [
-    {
-      label: "GitHub",
-      href: "https://github.com/MananSingh2001",
-      external: true,
-    },
-    {
-      label: "LinkedIn",
-      href: "https://www.linkedin.com/in/manan-singh-sde/",
-      external: true,
-    },
+    { label: "GitHub", href: "https://github.com/MananSingh2001", external: true },
+    { label: "LinkedIn", href: "https://linkedin.com/in/manan-singh-sde", external: true },
   ],
 };
 
-export const PROJECTS: ProjectItem[] = [
+export const ARTIFACTS: ArtifactItem[] = [
   {
     id: "sourcebound",
-    callId: "tool.rag_eval()",
+    nodeCode: "ART_01",
     name: "sourcebound",
-    tagline: "Grounded RAG Assistant with Evaluation Harness",
+    heroMetric: "0.94 MRR",
+    heroMetricLabel: "0.73 → 0.94 via Cohere Rerank",
+    tagline: "Grounded RAG Assistant & Eval Harness",
     description:
-      "Answers strictly from an ingested document corpus with inline source citations, honest refusal when coverage is absent, and reproducible retrieval + LLM-judge scoring.",
-    accent: "gold",
+      "Inline citations, honest no-coverage refusals, and a CI eval harness over pgvector.",
+    tone: "gold",
     status: "LIVE",
-    metrics: ["100% hit-rate@5", "0.941 MRR (rerank)", "5.0/5 faithfulness"],
-    stack: ["pgvector", "Cohere Rerank", "Groq LLM", "OpenRouter", "Supabase"],
+    metrics: ["MRR 0.73 → 0.94", "hit-rate@k", "LLM-as-judge"],
+    stack: ["Node.js", "pgvector", "Cohere Rerank", "Supabase"],
     links: [
-      {
-        label: "Live Demo",
-        href: "https://sourcebound-one.vercel.app",
-        kind: "live",
-      },
-      {
-        label: "GitHub",
-        href: "https://github.com/MananSingh2001/Sourcebound",
-        kind: "github",
-      },
+      { label: "Live Demo", href: "https://sourcebound-one.vercel.app", kind: "live" },
+      { label: "GitHub", href: "https://github.com/MananSingh2001/Sourcebound", kind: "github" },
     ],
   },
   {
     id: "figma-react-mcp-server",
-    callId: "tool.mcp_figma()",
+    nodeCode: "ART_02",
     name: "figma-react-mcp-server",
-    tagline: "Figma-to-React MCP Server for Design Systems",
+    heroMetric: "Official MCP",
+    heroMetricLabel: "Published on npm + MCP Registry",
+    tagline: "Figma-to-React MFE Pipeline",
     description:
-      "Published Model Context Protocol server translating Figma frames into React components, standalone design tokens, widget registry manifests, and deployable MFE modules.",
-    accent: "dual",
+      "Transforms Figma frames into typed React micro-frontends and tokens for any MCP agent.",
+    tone: "dual",
     status: "PUBLISHED",
-    metrics: ["npm published", "MCP Registry", "3 core MCP tools"],
-    stack: ["MCP SDK", "TypeScript", "Figma REST API", "Node.js", "MFE"],
+    metrics: ["npm + Registry", "Typed MFE", "3 MCP Tools"],
+    stack: ["MCP SDK", "TypeScript", "Figma API", "Node.js"],
     links: [
-      {
-        label: "MCP Registry",
-        href: "https://registry.modelcontextprotocol.io",
-        kind: "registry",
-      },
-      {
-        label: "GitHub",
-        href: "https://github.com/MananSingh2001/figma-react-mcp-server",
-        kind: "github",
-      },
+      { label: "MCP Registry", href: "https://registry.modelcontextprotocol.io", kind: "registry" },
+      { label: "GitHub", href: "https://github.com/MananSingh2001/figma-react-mcp-server", kind: "github" },
     ],
   },
   {
     id: "project-atlas",
-    callId: "tool.atlas_ui()",
+    nodeCode: "ART_03",
     name: "project-atlas",
-    tagline: "Luxury & Adventure Travel Platform",
+    heroMetric: "3D Globe",
+    heroMetricLabel: "WebGL + Real-Time Itineraries",
+    tagline: "Luxury & Adventure Travel Planner",
     description:
-      "Full-stack travel planner combining a Three.js starfield hero, Mapbox GL discovery, drag-and-drop itinerary builder, wishlists, reviews, and Supabase Auth.",
-    accent: "cyan",
+      "Interactive Three.js globe, Mapbox discovery, GSAP motion, and Supabase itinerary state.",
+    tone: "cyan",
     status: "SHIPPED",
-    metrics: ["Next.js 16", "Three.js + GSAP", "Supabase OAuth"],
-    stack: ["Next.js", "Supabase", "Three.js", "GSAP", "Mapbox GL"],
+    metrics: ["Next.js", "Three.js", "Mapbox GL"],
+    stack: ["Next.js", "Three.js", "GSAP", "Mapbox", "Supabase"],
     links: [
-      {
-        label: "GitHub",
-        href: "https://github.com/MananSingh2001/project-atlas",
-        kind: "github",
-      },
+      { label: "GitHub", href: "https://github.com/MananSingh2001/project-atlas", kind: "github" },
     ],
   },
 ];
@@ -269,270 +206,254 @@ export const OSS_HIGHLIGHTS: OssHighlight[] = [
     id: "vite-oss",
     repo: "vitejs/vite",
     badge: "79k+ ★",
-    summary: "Node.js polyfill troubleshooting guide (PR #21917)",
-    detail: "Expanded browser-compatibility docs covering community plugins & manual resolve.alias.",
+    summary: "Open-source PR contribution into Vite (PR #21917)",
+    detail: "Expanded Node.js polyfill & browser-compatibility documentation alongside 20+ public repos.",
     href: "https://github.com/vitejs/vite/pull/21917",
-    accent: "cyan",
+    tone: "cyan",
   },
   {
     id: "mcp-registry",
     repo: "Model Context Protocol Registry",
     badge: "PUBLISHED",
     summary: "io.github.MananSingh2001/figma-react",
-    detail: "Registered enterprise Figma-to-React MCP server on the official MCP Registry & npm.",
+    detail: "Registered enterprise Figma-to-React MCP server on npm and the Official MCP Registry.",
     href: "https://registry.modelcontextprotocol.io",
-    accent: "gold",
+    tone: "gold",
   },
 ];
 
-export const EXPERIENCE_COMPANY = {
+export const ROOTS_COMPANY = {
   name: "HCLSoftware",
   role: "Senior Software Engineer I",
   period: "Oct 2023 – Present",
   tenureTag: "2 Promotions in <3 Yrs",
-  orgMetrics: "630+ Org Commits · 370+ PRs · 9 Repos",
+  orgMetrics: "#1 MFE Contributor (446 commits) · 20+ Repos",
 };
 
-export const EXPERIENCE_SYSTEMS: ExperienceSystem[] = [
+export const ROOT_BRANCHES: RootBranch[] = [
   {
     id: "agentic-ai-mcp",
-    nodeCode: "SYS_01",
+    nodeCode: "BRANCH_01",
     title: "Agentic AI & MCP Backend",
     shortTitle: "Agentic AI & MCP",
-    domain: "Production AI Platform",
-    accent: "gold",
+    domain: "Production AI Runtime",
+    tone: "gold",
     headlineMetric: {
       value: "Multi-Agent",
-      label: "LangGraph + MCP Runtime",
-      context: "Enterprise DevOps assistant operating live internal tooling with human-in-the-loop guardrails.",
+      label: "Python / LangGraph + MCP",
+      context: "Enterprise DevOps assistant operating live internal tooling over MCP servers.",
     },
     bullets: [
-      "Engineered a production LangGraph multi-agent DevOps assistant orchestrating internal tools cleanly over Model Context Protocol (MCP) servers.",
-      "Designed structured tool-calling schemas, deterministic error recovery, and human-in-the-loop approval checkpoints for safe enterprise execution.",
-      "Built Google ADK & Gemini agent workflows deployed on Cloud Run for grounded summarization, repository operations, and automated triage.",
+      "Engineered a Python/LangGraph multi-agent backend executing DevOps workflows safely through Model Context Protocol (MCP) servers.",
+      "Implemented PostgreSQL and Liquibase persistence for multi-turn conversation history, task modes, and WebSocket/REST task metadata.",
+      "Hardened resume-flow recovery and strict provider-validation boundaries for predictable production agent execution.",
     ],
-    stack: ["LangGraph", "MCP", "Google ADK", "Gemini", "Node.js", "Python", "Cloud Run"],
+    stack: ["Python", "LangGraph", "MCP Servers", "PostgreSQL", "Liquibase", "WebSocket", "REST"],
   },
   {
     id: "mfe-platform",
-    nodeCode: "SYS_02",
+    nodeCode: "BRANCH_02",
     title: "Micro-Frontend Platform",
-    shortTitle: "Micro-Frontend Platform",
-    domain: "Distributed Frontend Architecture",
-    accent: "cyan",
+    shortTitle: "Micro-Frontends",
+    domain: "Platform Architecture",
+    tone: "cyan",
     headlineMetric: {
-      value: "10+ Teams",
-      label: "Independent Deployments",
-      context: "Zero host rebuilds across enterprise product teams shipping on one unified shell.",
+      value: "~75% Faster",
+      label: "Release Coordination",
+      context: "Compressed release cycles from 2–3 weeks down to 1–2 days across 10+ teams.",
     },
     bullets: [
-      "Architected a Module Federation micro-frontend shell and registry contract enabling 10+ product teams to build, version, and ship independently.",
-      "Standardized shared UI primitives, cross-app routing, and runtime configuration injection to eliminate version drift across federated modules.",
-      "Authored reusable developer scaffolding and CI validation pipelines, sustaining 446 core commits with predictable release velocity.",
+      "#1 contributor (446 core commits) on the React, TypeScript, and Module Federation shell with registry-driven runtime widget loading.",
+      "Enabled 10+ product teams to build, version, and deploy independently without triggering monolithic host rebuilds.",
+      "Cut cross-team release coordination overhead by ~75% (from 2–3 weeks to 1–2 days) through standardized runtime contracts.",
     ],
-    stack: ["React", "TypeScript", "Module Federation", "Next.js", "Redux Toolkit", "Jenkins"],
+    stack: ["React", "TypeScript", "Module Federation", "Widget Registry", "Jenkins CI/CD"],
   },
   {
     id: "enterprise-iam-bff",
-    nodeCode: "SYS_03",
+    nodeCode: "BRANCH_03",
     title: "Enterprise IAM & BFF",
-    shortTitle: "Enterprise IAM & BFF",
-    domain: "Identity, Security & Services",
-    accent: "emerald",
+    shortTitle: "IAM & BFF",
+    domain: "Identity, Security & APIs",
+    tone: "cyan",
     headlineMetric: {
-      value: "Zero-Trust",
-      label: "Keycloak + OIDC + RBAC",
-      context: "Unified authentication and server-side session enforcement across federated enterprise apps.",
+      value: "~30% Lower",
+      label: "API Latency",
+      context: "Unified security across 10+ distributed apps and boosted cross-team efficiency ~30%.",
     },
     bullets: [
-      "Implemented the platform identity layer integrating Keycloak, OIDC, OAuth2, and SSO with hardened, synchronized cross-MFE session management.",
-      "Built Backend-for-Frontend (BFF) gateways enforcing server-side RBAC, JWT validation, and least-privilege API proxying with Node.js and Spring Boot.",
-      "Collaborated across security and infrastructure teams to keep auth flows resilient in containerized Docker and Kubernetes deployments.",
+      "Architected enterprise authentication across 10+ distributed apps using Keycloak, OIDC, SSO, and server-side RBAC enforcement.",
+      "Built the Node.js & GraphQL Backend-for-Frontend (BFF) layer aggregating downstream services and reducing API latency by ~30%.",
+      "Improved cross-team integration efficiency by ~30% via hardened session synchronization and clean typed API contracts.",
     ],
-    stack: ["Keycloak", "OIDC", "OAuth2", "JWT / RBAC", "Node.js", "Spring Boot", "PostgreSQL"],
+    stack: ["Keycloak", "OIDC", "OAuth2 / SSO", "Server RBAC", "Node.js", "GraphQL", "JWT"],
   },
   {
     id: "perf-ui-leadership",
-    nodeCode: "SYS_04",
+    nodeCode: "BRANCH_04",
     title: "Performance & UI Leadership",
-    shortTitle: "Perf & UI Leadership",
-    domain: "Core Web Vitals & Squad Lead",
-    accent: "dual",
+    shortTitle: "Perf & Leadership",
+    domain: "Core Web Vitals & Acting Lead",
+    tone: "emerald",
     headlineMetric: {
-      value: "4-Eng Squad",
-      label: "Led to Delivery",
-      context: "2 promotions in under 3 years driving platform quality, performance budgets, and mentoring.",
+      value: "4.2s → 1.7s",
+      label: "LCP (~60% Faster)",
+      context: "Acting UI Lead (4-engineer squad) · Code review #1 contribution in 2026 (35%).",
     },
     bullets: [
-      "Led a 4-engineer squad across architecture reviews, sprint execution, and cross-team RFCs spanning 9 org-wide repositories (370+ PRs).",
-      "Optimized Core Web Vitals via code-splitting, route-level prefetching, lean bundle budgets, and render-path profiling for data-dense dashboards.",
-      "Instituted automated testing standards with Jest, React Testing Library, and Cypress alongside strict TypeScript and accessible design tokens.",
+      "Acting UI Lead guiding a 4-engineer squad; top contribution area in 2026 is code reviews (35%) alongside Jest/RTL testing standards.",
+      "Optimized Next.js 15 Core Web Vitals, cutting LCP from 4.2s → 1.7s (~60%) and migrating state to Redux Toolkit (~50% lower interaction latency).",
+      "Delivered the Release Management Visualization module end-to-end with high-throughput rendering and clean architectural ownership.",
     ],
-    stack: ["Core Web Vitals", "TypeScript", "Tailwind CSS", "MUI", "Jest", "Cypress", "K8s"],
+    stack: ["Next.js 15", "Core Web Vitals", "Redux Toolkit", "Jest", "React Testing Library", "TypeScript"],
   },
 ];
 
-export const TECH_CATEGORIES: TechCategory[] = [
+export const CANOPY_CATEGORIES: CanopyCategory[] = [
   {
     id: "ai-agents",
-    code: "DEP_01",
-    title: "AI, Agents & MCP",
-    accent: "gold",
-    colSpan: "md:col-span-2",
+    code: "CANOPY_01",
+    title: "AI & Agents",
+    tone: "gold",
     skills: [
-      "Model Context Protocol (MCP)",
-      "LangGraph",
-      "Google ADK",
-      "Gemini API",
-      "RAG & pgvector",
-      "Cohere Rerank",
       "LLM Tool Calling",
-      "Eval Harnesses",
+      "LangGraph",
+      "MCP Server Dev",
+      "RAG & pgvector",
+      "Reranking",
+      "LLM Evals (hit-rate@k, MRR, judge)",
+      "Human-in-the-Loop",
     ],
   },
   {
     id: "frontend",
-    code: "DEP_02",
-    title: "Frontend & UI Systems",
-    accent: "cyan",
-    colSpan: "md:col-span-2",
+    code: "CANOPY_02",
+    title: "Frontend",
+    tone: "cyan",
     skills: [
-      "React 19",
-      "Next.js (App Router)",
-      "TypeScript",
+      "React",
+      "Next.js 15",
       "Redux Toolkit",
       "Tailwind CSS",
       "Material UI",
-      "GSAP",
-      "Three.js",
-    ],
-  },
-  {
-    id: "platform-mfe",
-    code: "DEP_03",
-    title: "Platform & Architecture",
-    accent: "cyan",
-    skills: [
-      "Micro-Frontends",
       "Module Federation",
-      "Design Tokens",
       "Core Web Vitals",
-      "BFF Pattern",
-      "System Design",
     ],
   },
   {
     id: "backend",
-    code: "DEP_04",
-    title: "Backend & APIs",
-    accent: "emerald",
+    code: "CANOPY_03",
+    title: "Backend",
+    tone: "emerald",
     skills: [
       "Node.js",
-      "Java",
+      "Express",
       "Spring Boot",
-      "Python",
-      "REST APIs",
+      "REST",
       "GraphQL",
-      "Fastify / NestJS",
+      "WebSocket",
+      "PostgreSQL",
+      "Liquibase",
+      "Redis",
     ],
   },
   {
-    id: "data",
-    code: "DEP_05",
-    title: "Data & Messaging",
-    accent: "gold",
+    id: "cloud-devops",
+    code: "CANOPY_04",
+    title: "Cloud & DevOps",
+    tone: "gold",
     skills: [
-      "PostgreSQL",
-      "Redis",
-      "Supabase",
-      "AlloyDB",
-      "MongoDB",
-      "SQL Optimization",
+      "Docker",
+      "Kubernetes",
+      "GCP (Cloud Run)",
+      "AWS",
+      "Jenkins CI/CD",
+      "GitHub Actions",
     ],
   },
   {
     id: "iam-security",
-    code: "DEP_06",
+    code: "CANOPY_05",
     title: "Identity & Security",
-    accent: "emerald",
+    tone: "cyan",
     skills: [
       "Keycloak",
       "OIDC",
       "OAuth2",
       "SSO",
+      "Server-side RBAC",
       "JWT",
-      "Server-Side RBAC",
     ],
   },
   {
-    id: "cloud-quality",
-    code: "DEP_07",
-    title: "Cloud, DevOps & Quality",
-    accent: "cyan",
-    skills: [
-      "Google Cloud (Cloud Run)",
-      "AWS",
-      "Docker",
-      "Kubernetes",
-      "Jenkins CI/CD",
-      "Jest / RTL / Cypress",
-    ],
+    id: "languages",
+    code: "CANOPY_06",
+    title: "Languages",
+    tone: "gold",
+    skills: ["TypeScript", "JavaScript", "Python", "Java", "SQL"],
+  },
+  {
+    id: "testing",
+    code: "CANOPY_07",
+    title: "Testing",
+    tone: "emerald",
+    skills: ["Jest", "React Testing Library", "Cypress"],
   },
 ];
 
 export const CERTIFICATIONS: CertificationItem[] = [
   {
     id: "anthropic-mcp",
-    code: "CERT_01",
+    code: "STAR_01",
     title: "Anthropic MCP",
     issuer: "Anthropic",
+    detail: "Core Introduction + Advanced Tooling & Architectures for Model Context Protocol systems.",
     year: "2025",
-    accent: "gold",
-    focus: "Model Context Protocol architecture, tool servers, resources, and secure client-host integration.",
+    tone: "gold",
   },
   {
     id: "gcp-genai",
-    code: "CERT_02",
+    code: "STAR_02",
     title: "Google Cloud Gen AI Academy APAC 2026",
     issuer: "Google Cloud",
+    detail: "Cohort 1 + Hackathon focused on production generative AI agents, tooling, and cloud runtimes.",
     year: "2026",
-    accent: "cyan",
-    focus: "Production generative AI systems, Google ADK agents, AlloyDB vector search, and Cloud Run deployment.",
+    tone: "cyan",
   },
   {
     id: "aws-ccp",
-    code: "CERT_03",
+    code: "STAR_03",
     title: "AWS Certified Cloud Practitioner",
     issuer: "Amazon Web Services",
+    detail: "Validated foundations in cloud architecture, IAM security boundaries, compute, and reliability.",
     year: "2024",
-    accent: "emerald",
-    focus: "Cloud architecture fundamentals, IAM security boundaries, compute, networking, and reliability.",
+    tone: "emerald",
   },
 ];
 
 export const EDUCATION: EducationItem = {
   degree: "B.Tech., Computer Science & Engineering",
   institution: "Raj Kumar Goel Institute of Technology (AKTU)",
-  period: "2019 – 2023",
+  year: "2023",
   score: "CGPA 8.58 / 10",
   location: "Ghaziabad, India",
 };
 
 export const CONTACT_DATA: ContactData = {
-  badge: "READY_FOR_NEXT_NODE",
+  badge: "PORTAL_OPEN // READY FOR NEXT CHAPTER",
   headline: "Let’s build something that ships.",
   subtext:
-    "Open to Senior Full-Stack, Frontend Platform, and Production AI / Agent Engineering roles — Bengaluru or Remote.",
+    "Open to Senior Full-Stack, Frontend Platform, and Production AI / Agent Engineering roles — Bengaluru, India (Remote).",
   email: "singhmanan2001@gmail.com",
   github: "https://github.com/MananSingh2001",
-  linkedin: "https://www.linkedin.com/in/manan-singh-sde/",
+  linkedin: "https://linkedin.com/in/manan-singh-sde",
   resumePath: "/Manan_Singh_Resume.pdf",
 };
 
-export const AGENT_PROMPTS: string[] = [
-  "Tell me about Manan's MCP work",
-  "What are Sourcebound's eval results?",
-  "How does he scale Micro-Frontends?",
+export const ORACLE_PROMPTS: string[] = [
+  "Tell me about Manan's MCP & LangGraph work",
+  "What are Sourcebound's evaluation results?",
+  "How did he improve Core Web Vitals & latency?",
   "What certifications does he hold?",
-  "How can I contact Manan?",
+  "How can I reach Manan?",
 ];
