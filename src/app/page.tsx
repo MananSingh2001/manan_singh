@@ -1,5 +1,5 @@
-import { YggdrasilShell } from "@/components/YggdrasilShell";
+import { PhaseController } from "@/components/PhaseController";
 
 export default function HomePage() {
-  return <YggdrasilShell />;
+  return <PhaseController />;
 }

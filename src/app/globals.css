@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-cosmic: #04060b;
+  --color-cosmic: #05070c;
   --color-ygg-gold: #f5c451;
   --color-ygg-amber: #f59e0b;
   --color-bifrost-cyan: #38bdf8;
@@ -13,7 +13,7 @@
 }
 
 :root {
-  --cosmic-bg: #04060b;
+  --cosmic-bg: #05070c;
   --ygg-gold: #f5c451;
   --ygg-amber: #f59e0b;
   --bifrost-cyan: #38bdf8;

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { Observer } from "gsap/Observer";
 import { REALMS } from "@/data/portfolio";
-import { YggdrasilCanvas } from "@/components/canvas/YggdrasilCanvas";
 import { TopBar } from "@/components/hud/TopBar";
 import { RealmRail } from "@/components/hud/RealmRail";
 import { AgentPalette } from "@/components/hud/AgentPalette";
@@ -352,9 +351,6 @@ export function YggdrasilShell() {
 
   return (
     <div className="relative min-h-dvh w-full bg-cosmic text-slate-100">
-      {/* Living Cosmic Yggdrasil Canvas */}
-      <YggdrasilCanvas activeRealm={activeRealm} />
-
       {/* Persistent Global HUD */}
       <TopBar
         onSelectRealm={(idx) => goToRealm(idx, { skipLock: true })}
